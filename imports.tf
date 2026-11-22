@@ -45,3 +45,8 @@ import {
   to = github_repository.repos["inferna-core"]
   id = "inferna-core"
 }
+
+import {
+  to = github_repository.repos["tarot-ide"]
+  id = "tarot-ide"
+}

@@ -140,14 +140,25 @@ variable "repositories" {
       topics           = []
     },
     "inferna-dotfiles" = {
-      description      = "Pebble Shell & Recessed Windows, engineered natively for NixOS: Hyprland + Quickshell desktop backed by a declarative NixOS Flake."
+      description      = "Inferna GNOME 51 on NixOS — Declarative Flake, real-time 3D GLSL ring, animated 3D Plymouth boot splash, blurred GDM & unified ember workstation rice."
       language         = "nix"
       build_tool       = "none"
       default_branch   = "main"
       license_template = "gpl-3.0"
       visibility       = "public"
       auto_init        = false
-      topics           = ["nixos", "nix-flake", "hyprland", "quickshell", "wayland", "rice", "dotfiles"]
+      topics           = ["nixos", "nix-flake", "gnome", "wayland", "glsl", "plymouth", "ghostty", "rice", "dotfiles"]
+    },
+    "tarot-ide" = {
+      description      = "Arcana Code Environment — a spec-driven, agent-first IDE built as a fork of Code - OSS. BYOA, local-first, zero telemetry."
+      language         = "typescript"
+      build_tool       = "none"
+      default_branch   = "tarot-main"
+      license_template = "gpl-3.0"
+      visibility       = "public"
+      has_wiki         = true
+      auto_init        = false
+      topics           = ["vscode-fork", "code-oss", "ide", "ai-agents", "spec-driven-development", "agentic-ide", "typescript", "open-vsx"]
     }
   }
 
