@@ -43,7 +43,31 @@ It supports:
 - Local GPG secret key already generated/configured in your system.
 
 ### 2. Setup Terraform Variables
-Copy the example file:
+
+#### Option A: HCP Terraform Workspace Variables (Recommended)
+Store sensitive variables directly in your HCP Terraform workspace (`petrolal-org` / `github-publish-maven`) so no plaintext `terraform.tfvars` file is ever stored on disk:
+
+1. Authenticate with HCP Terraform:
+   ```bash
+   terraform login
+   ```
+2. Check which variables are already configured:
+   ```bash
+   ./scripts/sync_hcp_vars.sh --list
+   ```
+3. Interactively sync secrets (and optionally extract `signing_key` from your local GPG keyring via `scripts/get_gpg_key.sh` for remote runs):
+   ```bash
+   ./scripts/sync_hcp_vars.sh
+   ```
+   To only refresh `signing_key` from your local GPG keyring later:
+   ```bash
+   ./scripts/sync_hcp_vars.sh --sync-gpg
+   ```
+
+> **Note:** If your HCP Terraform workspace uses **Remote** execution mode, set `signing_key` as a sensitive workspace variable (remote runners cannot access your local GPG keyring). In **Local** execution mode, you can leave `signing_key` unset and let `scripts/get_gpg_key.sh` extract it automatically.
+
+#### Option B: Local `terraform.tfvars` (Alternative)
+Copy the example file (never commit `terraform.tfvars`):
 ```bash
 cp terraform.tfvars.example terraform.tfvars
 ```
