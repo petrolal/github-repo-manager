@@ -73,6 +73,7 @@ variable "repositories" {
       build_tool     = "none"
       default_branch = "main"
       visibility     = "public"
+      topics         = []
     },
     "petrolal" = {
       description    = "Config files for my GitHub profile."
@@ -80,6 +81,7 @@ variable "repositories" {
       build_tool     = "none"
       default_branch = "main"
       visibility     = "public"
+      topics         = []
     },
     "ahun-cloud-env" = {
       description    = "Iac with Terraform for casa_ahun GCP account"
@@ -87,6 +89,7 @@ variable "repositories" {
       build_tool     = "none"
       default_branch = "main"
       visibility     = "public"
+      topics         = []
     },
     "hell-emacs" = {
       description      = "HELLMACS: Forged in bytecode, tempered in hellfire. An unholy, brutally optimized Emacs distribution engineered to subjugate the JVM. Rip and tear through monolithic runtimes."
@@ -108,14 +111,24 @@ variable "repositories" {
       topics           = []
     },
     "inferna-dotfiles" = {
-      description      = "Inferna GNOME 51 on NixOS — Declarative Flake, real-time 3D GLSL ring, animated 3D Plymouth boot splash, blurred GDM & unified ember workstation rice."
+      description      = "Pebble Shell & Recessed Windows, engineered natively for NixOS: Hyprland + Quickshell desktop backed by a declarative NixOS Flake."
       language         = "nix"
       build_tool       = "none"
       default_branch   = "main"
       license_template = "gpl-3.0"
       visibility       = "public"
       auto_init        = false
-      topics           = ["nixos", "nix-flake", "gnome", "wayland", "glsl", "plymouth", "ghostty", "rice", "dotfiles"]
+      topics           = ["dotfiles", "hyprland", "nix-flake", "nixos", "quickshell", "rice", "wayland"]
+    },
+    "thymeleaf-landing-boilerplate" = {
+      description      = "landing-page-thymeleaf-template-software-boilerplate"
+      language         = "java"
+      build_tool       = "none"
+      default_branch   = "main"
+      license_template = "gpl-3.0"
+      visibility       = "public"
+      auto_init        = false
+      topics           = ["gradle", "java", "jbang", "spring-boot", "template", "thymeleaf"]
     },
     "tarot-ide" = {
       description      = "Arcana Code Environment — a spec-driven, agent-first IDE built as a fork of Code - OSS. BYOA, local-first, zero telemetry."

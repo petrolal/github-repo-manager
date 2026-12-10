@@ -50,3 +50,13 @@ import {
   to = github_repository.repos["tarot-ide"]
   id = "tarot-ide"
 }
+
+import {
+  to = github_repository.repos["inferna-dotfiles"]
+  id = "inferna-dotfiles"
+}
+
+import {
+  to = github_repository.repos["thymeleaf-landing-boilerplate"]
+  id = "thymeleaf-landing-boilerplate"
+}
