@@ -130,13 +130,23 @@ variable "repositories" {
       auto_init        = false
       topics           = ["gradle", "java", "jbang", "spring-boot", "template", "thymeleaf"]
     },
+    "petrolal-skills" = {
+      description      = "My personal Claude Code, Codex, and Antigravity skills, hooks, and agents as an installable plugin."
+      language         = "markdown"
+      build_tool       = "none"
+      default_branch   = "main"
+      license_template = "mit"
+      visibility       = "public"
+      auto_init        = false
+      topics           = ["claude-code", "codex", "antigravity", "ai-agents", "skills", "plugin"]
+    },
     "tarot-ide" = {
       description      = "Arcana Code Environment — a spec-driven, agent-first IDE built as a fork of Code - OSS. BYOA, local-first, zero telemetry."
       language         = "typescript"
       build_tool       = "none"
       default_branch   = "tarot-main"
       license_template = "gpl-3.0"
-      visibility       = "private"
+      visibility       = "public"
       has_wiki         = true
       auto_init        = false
       topics           = ["vscode-fork", "code-oss", "ide", "ai-agents", "spec-driven-development", "agentic-ide", "typescript", "open-vsx"]
