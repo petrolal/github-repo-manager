@@ -1,8 +1,3 @@
-output "detected_gpg_key_id" {
-  description = "GPG Key ID detected from the system or configured"
-  value       = local.resolved_key_id
-}
-
 output "created_repositories" {
   description = "Map of created GitHub repositories with their details"
   value = {

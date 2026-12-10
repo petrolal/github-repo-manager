@@ -1,4 +1,4 @@
-name: Build, Test & Publish to Maven Central
+name: Build, Test & Publish to GitHub Packages
 
 on:
   push:
@@ -35,11 +35,12 @@ jobs:
         run: ./gradlew check build
 
   publish-and-release:
-    name: Publish to Maven Central & Release
+    name: Publish to GitHub Packages & Release
     runs-on: ubuntu-latest
     needs: build-and-test
     permissions:
       contents: write
+      packages: write
 
     steps:
       - name: Checkout repository
@@ -73,42 +74,12 @@ jobs:
           echo "TAG_NAME=$${TAG_NAME}" >> $GITHUB_OUTPUT
           echo "Resolved version: $${VERSION} (Tag: $${TAG_NAME})"
 
-      - name: Prepare Signing Key
+      - name: Publish to GitHub Packages
         env:
-          RAW_KEY: $${{ secrets.SIGNING_KEY || secrets.PGP_SECRET || secrets.GPG_SIGNING_KEY }}
+          GITHUB_ACTOR: $${{ github.actor }}
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -z "$RAW_KEY" ]; then
-            echo "::error::SIGNING_KEY / PGP_SECRET secret is missing!"
-            exit 1
-          fi
-
-          if echo "$RAW_KEY" | grep -q "BEGIN PGP PRIVATE KEY BLOCK"; then
-            KEY="$RAW_KEY"
-          else
-            DECODED=$(echo "$RAW_KEY" | base64 -d 2>/dev/null || true)
-            if echo "$DECODED" | grep -q "BEGIN PGP PRIVATE KEY BLOCK"; then
-              KEY="$DECODED"
-            else
-              KEY="$RAW_KEY"
-            fi
-          fi
-
-          KEY=$(echo "$KEY" | sed 's/\\n/\n/g')
-
-          {
-            echo "PARSED_SIGNING_KEY<<EOF"
-            echo "$KEY"
-            echo "EOF"
-          } >> $GITHUB_ENV
-
-      - name: Publish to Maven Central Portal
-        env:
-          ORG_GRADLE_PROJECT_mavenCentralUsername: $${{ secrets.MAVEN_CENTRAL_USERNAME || secrets.SONATYPE_USERNAME || secrets.OSSRH_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: $${{ secrets.MAVEN_CENTRAL_PASSWORD || secrets.SONATYPE_PASSWORD || secrets.OSSRH_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: $${{ env.PARSED_SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: $${{ secrets.SIGNING_PASSWORD || secrets.PGP_PASSPHRASE || secrets.GPG_PASSWORD }}
-        run: |
-          ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache -Pversion="$${{ steps.get_version.outputs.VERSION }}"
+          ./gradlew publish --no-configuration-cache -Pversion="$${{ steps.get_version.outputs.VERSION }}"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

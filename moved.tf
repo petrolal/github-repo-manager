@@ -9,11 +9,6 @@ moved {
 }
 
 moved {
-  from = github_actions_secret.secrets["cumulus.nvim"]
-  to   = github_actions_secret.secrets["tetravim.nvim"]
-}
-
-moved {
   from = github_repository_file.workflow["cumulus.nvim"]
   to   = github_repository_file.workflow["tetravim.nvim"]
 }
@@ -44,46 +39,6 @@ moved {
 }
 
 moved {
-  from = github_actions_secret.secrets["tetravim.nvim/MAVEN_CENTRAL_USERNAME"]
-  to   = github_actions_secret.secrets["TetraVim/MAVEN_CENTRAL_USERNAME"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/MAVEN_CENTRAL_PASSWORD"]
-  to   = github_actions_secret.secrets["TetraVim/MAVEN_CENTRAL_PASSWORD"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/SONATYPE_USERNAME"]
-  to   = github_actions_secret.secrets["TetraVim/SONATYPE_USERNAME"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/SONATYPE_PASSWORD"]
-  to   = github_actions_secret.secrets["TetraVim/SONATYPE_PASSWORD"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/SIGNING_KEY"]
-  to   = github_actions_secret.secrets["TetraVim/SIGNING_KEY"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/PGP_SECRET"]
-  to   = github_actions_secret.secrets["TetraVim/PGP_SECRET"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/SIGNING_PASSWORD"]
-  to   = github_actions_secret.secrets["TetraVim/SIGNING_PASSWORD"]
-}
-
-moved {
-  from = github_actions_secret.secrets["tetravim.nvim/PGP_PASSPHRASE"]
-  to   = github_actions_secret.secrets["TetraVim/PGP_PASSPHRASE"]
-}
-
-moved {
   from = github_repository.repos["hellmacs"]
   to   = github_repository.repos["hell-emacs"]
 }
@@ -96,44 +51,4 @@ moved {
 moved {
   from = github_repository_ruleset.protect_tags["hellmacs"]
   to   = github_repository_ruleset.protect_tags["hell-emacs"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/MAVEN_CENTRAL_USERNAME"]
-  to   = github_actions_secret.secrets["hell-emacs/MAVEN_CENTRAL_USERNAME"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/MAVEN_CENTRAL_PASSWORD"]
-  to   = github_actions_secret.secrets["hell-emacs/MAVEN_CENTRAL_PASSWORD"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/SONATYPE_USERNAME"]
-  to   = github_actions_secret.secrets["hell-emacs/SONATYPE_USERNAME"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/SONATYPE_PASSWORD"]
-  to   = github_actions_secret.secrets["hell-emacs/SONATYPE_PASSWORD"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/SIGNING_KEY"]
-  to   = github_actions_secret.secrets["hell-emacs/SIGNING_KEY"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/PGP_SECRET"]
-  to   = github_actions_secret.secrets["hell-emacs/PGP_SECRET"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/SIGNING_PASSWORD"]
-  to   = github_actions_secret.secrets["hell-emacs/SIGNING_PASSWORD"]
-}
-
-moved {
-  from = github_actions_secret.secrets["hellmacs/PGP_PASSPHRASE"]
-  to   = github_actions_secret.secrets["hell-emacs/PGP_PASSPHRASE"]
 }
