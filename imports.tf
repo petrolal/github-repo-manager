@@ -60,3 +60,59 @@ import {
   to = github_repository.repos["thymeleaf-landing-boilerplate"]
   id = "thymeleaf-landing-boilerplate"
 }
+
+# Declarative imports for existing tag protection rulesets ("protect-release-tags")
+import {
+  to = github_repository_ruleset.protect_tags["ahun-cloud-env"]
+  id = "ahun-cloud-env:22147711"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["thymeleaf-landing-boilerplate"]
+  id = "thymeleaf-landing-boilerplate:22507635"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["TetraVim"]
+  id = "TetraVim:20927694"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["petrolal"]
+  id = "petrolal:22147712"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["hell-emacs"]
+  id = "hell-emacs:26642921"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["github-repo-manager"]
+  id = "github-repo-manager:22147713"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["commons-web"]
+  id = "commons-web:20927689"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["ahun-members-service"]
+  id = "ahun-members-service:20927696"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["commons-telegram"]
+  id = "commons-telegram:20927691"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["inferna-core"]
+  id = "inferna-core:26642918"
+}
+
+import {
+  to = github_repository_ruleset.protect_tags["inferna-dotfiles"]
+  id = "inferna-dotfiles:26643990"
+}

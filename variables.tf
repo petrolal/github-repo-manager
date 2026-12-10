@@ -23,6 +23,7 @@ variable "repositories" {
     topics             = optional(list(string), ["github-packages", "library"])
     has_issues         = optional(bool, true)
     has_wiki           = optional(bool, false)
+    archived           = optional(bool, false)
     license_template   = optional(string, "apache-2.0")
     gitignore_template = optional(string, null)
     auto_init          = optional(bool, true) # false when pushing an existing local history
@@ -99,6 +100,7 @@ variable "repositories" {
       license_template = "gpl-3.0"
       visibility       = "public"
       has_wiki         = true
+      archived         = true
       topics           = ["emacs", "emacs-distribution", "evil-mode", "jvm", "java", "clojure", "kotlin", "scala", "dotfiles"]
     },
     "inferna-core" = {
@@ -108,6 +110,7 @@ variable "repositories" {
       default_branch   = "master"
       license_template = "gpl-3.0"
       visibility       = "public"
+      archived         = true
       topics           = []
     },
     "inferna-dotfiles" = {

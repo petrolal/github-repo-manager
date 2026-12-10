@@ -10,6 +10,7 @@ resource "github_repository" "repos" {
   has_issues   = each.value.has_issues
   has_projects = false
   has_wiki     = each.value.has_wiki
+  archived     = each.value.archived
 
   auto_init        = each.value.auto_init
   license_template = each.value.license_template
@@ -31,7 +32,7 @@ resource "github_repository_vulnerability_alerts" "alerts" {
 
 # 2. Add GitHub Actions CI/CD Deployment Workflow File to each repository (Tag-driven release)
 resource "github_repository_file" "workflow" {
-  for_each = { for k, v in var.repositories : k => v if v.build_tool != "none" }
+  for_each = { for k, v in var.repositories : k => v if v.build_tool != "none" && !v.archived }
 
   repository = github_repository.repos[each.key].name
   branch     = each.value.default_branch
@@ -52,7 +53,7 @@ resource "github_repository_file" "workflow" {
 
 # 3. Add GitHub Actions Standard CI Workflow File to each repository (PR and branch verification)
 resource "github_repository_file" "ci_workflow" {
-  for_each = { for k, v in var.repositories : k => v if v.build_tool != "none" }
+  for_each = { for k, v in var.repositories : k => v if v.build_tool != "none" && !v.archived }
 
   repository = github_repository.repos[each.key].name
   branch     = each.value.default_branch
