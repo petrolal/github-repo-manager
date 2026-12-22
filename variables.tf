@@ -10,51 +10,20 @@ variable "github_owner" {
   default     = null
 }
 
-variable "maven_central_username" {
-  description = "Sonatype / Maven Central Portal token username"
-  type        = string
-  sensitive   = true
-}
-
-variable "maven_central_password" {
-  description = "Sonatype / Maven Central Portal token password"
-  type        = string
-  sensitive   = true
-}
-
-variable "signing_key" {
-  description = "Optional GPG ASCII-armored or base64 private key. If omitted, it will be automatically extracted from your local GPG keyring during execution."
-  type        = string
-  sensitive   = true
-  default     = null
-}
-
-variable "gpg_key_id" {
-  description = "Optional specific GPG Key ID or fingerprint to export from local system (e.g. C7A30CAF507B01B9F4BED6C3D79966B7698B8A7D). If omitted, the first secret key on the system is used."
-  type        = string
-  default     = null
-}
-
-variable "signing_password" {
-  description = "Passphrase for the GPG private key"
-  type        = string
-  sensitive   = true
-  default     = ""
-}
-
 variable "repositories" {
-  description = "Map of repositories to create with Maven Central publishing configured"
+  description = "Map of repositories to create with GitHub Packages publishing and CI/CD configured"
   type = map(object({
-    description        = optional(string, "Managed by Terraform with Maven Central publishing")
+    description        = optional(string, "Managed by Terraform with GitHub Packages publishing")
     visibility         = optional(string, "public")
     language           = string # "kotlin", "java", "scala"
     build_tool         = string # "gradle", "maven", "sbt"
     default_branch     = optional(string, "main")
     jdk_version        = optional(string, "21")
     jdk_distribution   = optional(string, "corretto") # e.g. "corretto", "graalvm-community", "temurin"
-    topics             = optional(list(string), ["maven-central", "library"])
+    topics             = optional(list(string), ["github-packages", "library"])
     has_issues         = optional(bool, true)
     has_wiki           = optional(bool, false)
+    archived           = optional(bool, false)
     license_template   = optional(string, "apache-2.0")
     gitignore_template = optional(string, null)
     auto_init          = optional(bool, true) # false when pushing an existing local history
@@ -68,7 +37,7 @@ variable "repositories" {
       jdk_version      = "21"
       jdk_distribution = "corretto"
       visibility       = "public"
-      topics           = ["kotlin", "gradle", "spring-boot", "library", "maven-central"]
+      topics           = ["kotlin", "gradle", "spring-boot", "library", "github-packages"]
     },
     "commons-telegram" = {
       description      = "Spring Boot starter and adapter library in Kotlin for Telegram Bot integration"
@@ -78,7 +47,7 @@ variable "repositories" {
       jdk_version      = "21"
       jdk_distribution = "corretto"
       visibility       = "public"
-      topics           = ["kotlin", "gradle", "spring-boot", "telegram-bot", "library", "maven-central"]
+      topics           = ["kotlin", "gradle", "spring-boot", "telegram-bot", "library", "github-packages"]
     },
     "TetraVim" = {
       description      = "Neovim configuration and plugins"
@@ -97,7 +66,7 @@ variable "repositories" {
       jdk_version      = "21"
       jdk_distribution = "corretto"
       visibility       = "public"
-      topics           = ["java", "gradle", "spring-boot", "microservice", "maven-central"]
+      topics           = ["java", "gradle", "spring-boot", "microservice", "github-packages"]
     },
     "github-repo-manager" = {
       description    = "A Terraform IaC to implement my github repositories"
@@ -105,6 +74,7 @@ variable "repositories" {
       build_tool     = "none"
       default_branch = "main"
       visibility     = "public"
+      topics         = []
     },
     "petrolal" = {
       description    = "Config files for my GitHub profile."
@@ -112,6 +82,7 @@ variable "repositories" {
       build_tool     = "none"
       default_branch = "main"
       visibility     = "public"
+      topics         = []
     },
     "ahun-cloud-env" = {
       description    = "Iac with Terraform for casa_ahun GCP account"
@@ -119,6 +90,7 @@ variable "repositories" {
       build_tool     = "none"
       default_branch = "main"
       visibility     = "public"
+      topics         = []
     },
     "hell-emacs" = {
       description      = "HELLMACS: Forged in bytecode, tempered in hellfire. An unholy, brutally optimized Emacs distribution engineered to subjugate the JVM. Rip and tear through monolithic runtimes."
@@ -128,6 +100,7 @@ variable "repositories" {
       license_template = "gpl-3.0"
       visibility       = "public"
       has_wiki         = true
+      archived         = true
       topics           = ["emacs", "emacs-distribution", "evil-mode", "jvm", "java", "clojure", "kotlin", "scala", "dotfiles"]
     },
     "inferna-core" = {
@@ -137,17 +110,38 @@ variable "repositories" {
       default_branch   = "master"
       license_template = "gpl-3.0"
       visibility       = "public"
+      archived         = true
       topics           = []
     },
     "inferna-dotfiles" = {
-      description      = "Inferna GNOME 51 on NixOS — Declarative Flake, real-time 3D GLSL ring, animated 3D Plymouth boot splash, blurred GDM & unified ember workstation rice."
+      description      = "Pebble Shell & Recessed Windows, engineered natively for NixOS: Hyprland + Quickshell desktop backed by a declarative NixOS Flake."
       language         = "nix"
       build_tool       = "none"
       default_branch   = "main"
       license_template = "gpl-3.0"
       visibility       = "public"
       auto_init        = false
-      topics           = ["nixos", "nix-flake", "gnome", "wayland", "glsl", "plymouth", "ghostty", "rice", "dotfiles"]
+      topics           = ["dotfiles", "hyprland", "nix-flake", "nixos", "quickshell", "rice", "wayland"]
+    },
+    "thymeleaf-landing-boilerplate" = {
+      description      = "landing-page-thymeleaf-template-software-boilerplate"
+      language         = "java"
+      build_tool       = "none"
+      default_branch   = "main"
+      license_template = "gpl-3.0"
+      visibility       = "public"
+      auto_init        = false
+      topics           = ["gradle", "java", "jbang", "spring-boot", "template", "thymeleaf"]
+    },
+    "petrolal-skills" = {
+      description      = "My personal Claude Code, Codex, and Antigravity skills, hooks, and agents as an installable plugin."
+      language         = "markdown"
+      build_tool       = "none"
+      default_branch   = "main"
+      license_template = "mit"
+      visibility       = "public"
+      auto_init        = false
+      topics           = ["claude-code", "codex", "antigravity", "ai-agents", "skills", "plugin"]
     },
     "tarot-ide" = {
       description      = "Arcana Code Environment — a spec-driven, agent-first IDE built as a fork of Code - OSS. BYOA, local-first, zero telemetry."
