@@ -155,7 +155,7 @@ variable "repositories" {
       build_tool       = "none"
       default_branch   = "tarot-main"
       license_template = "gpl-3.0"
-      visibility       = "private"
+      visibility       = "public"
       has_wiki         = true
       auto_init        = false
       topics           = ["vscode-fork", "code-oss", "ide", "ai-agents", "spec-driven-development", "agentic-ide", "typescript", "open-vsx"]
