@@ -53,12 +53,17 @@ import {
 
 import {
   to = github_repository.repos["blue-hellfire"]
-  id = "blue-hellfire"
+  id = "inferna-dotfiles"
 }
 
 import {
   to = github_repository.repos["thymeleaf-landing-boilerplate"]
   id = "thymeleaf-landing-boilerplate"
+}
+
+import {
+  to = github_repository.repos["petrolal-skills"]
+  id = "petrolal-skills"
 }
 
 # Declarative imports for existing tag protection rulesets ("protect-release-tags")
@@ -114,5 +119,5 @@ import {
 
 import {
   to = github_repository_ruleset.protect_tags["blue-hellfire"]
-  id = "blue-hellfire:26643990"
+  id = "inferna-dotfiles:26643990"
 }
