@@ -52,3 +52,18 @@ moved {
   from = github_repository_ruleset.protect_tags["hellmacs"]
   to   = github_repository_ruleset.protect_tags["hell-emacs"]
 }
+
+moved {
+  from = github_repository.repos["inferna-dotfiles"]
+  to   = github_repository.repos["blue-hellfire"]
+}
+
+moved {
+  from = github_repository_vulnerability_alerts.alerts["inferna-dotfiles"]
+  to   = github_repository_vulnerability_alerts.alerts["blue-hellfire"]
+}
+
+moved {
+  from = github_repository_ruleset.protect_tags["inferna-dotfiles"]
+  to   = github_repository_ruleset.protect_tags["blue-hellfire"]
+}

@@ -52,8 +52,8 @@ import {
 }
 
 import {
-  to = github_repository.repos["inferna-dotfiles"]
-  id = "inferna-dotfiles"
+  to = github_repository.repos["blue-hellfire"]
+  id = "blue-hellfire"
 }
 
 import {
@@ -113,6 +113,6 @@ import {
 }
 
 import {
-  to = github_repository_ruleset.protect_tags["inferna-dotfiles"]
-  id = "inferna-dotfiles:26643990"
+  to = github_repository_ruleset.protect_tags["blue-hellfire"]
+  id = "blue-hellfire:26643990"
 }

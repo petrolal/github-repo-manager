@@ -113,15 +113,15 @@ variable "repositories" {
       archived         = true
       topics           = []
     },
-    "inferna-dotfiles" = {
-      description      = "Pebble Shell & Recessed Windows, engineered natively for NixOS: Hyprland + Quickshell desktop backed by a declarative NixOS Flake."
-      language         = "nix"
+    "blue-hellfire" = {
+      description      = "Fedora Blue Hellfire: a GNOME rice for Fedora Workstation. GNOME Shell/GTK theme, Fish, Starship, a TUI kit and editor themes, all symlinked by one installer."
+      language         = "shell"
       build_tool       = "none"
       default_branch   = "main"
       license_template = "gpl-3.0"
       visibility       = "public"
       auto_init        = false
-      topics           = ["dotfiles", "hyprland", "nix-flake", "nixos", "quickshell", "rice", "wayland"]
+      topics           = ["dotfiles", "fedora", "gnome", "gnome-shell-theme", "gtk-theme", "fish", "starship", "rice"]
     },
     "thymeleaf-landing-boilerplate" = {
       description      = "landing-page-thymeleaf-template-software-boilerplate"
