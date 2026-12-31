@@ -1,31 +1,42 @@
-<!-- bmad:context -->
-<!-- Verified 2026-08-17 against initial-commit. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
-
 ## github-repo-manager
 
-Terraform automation project that provisions and configures GitHub repositories with automated CI/CD pipelines (Gradle, Maven, SBT) for Sonatype / Maven Central publishing and GitHub Releases on tag push (`v*`).
+Terraform automation that provisions and configures GitHub repositories with generated CI/CD
+pipelines (Gradle, Maven, SBT) that publish to **GitHub Packages** and create **GitHub
+Releases** on tag push (`v*`).
 
 ## Policy
 
 - Never commit `terraform.tfvars`, `.env*`, or private key material (`*.asc`, `*.gpg`, `secring.*`).
-- Use `terraform.tfvars.example` as the canonical template when adding new variables or configuration keys.
-- Keep GPG extraction automated via `scripts/get_gpg_key.sh`; avoid hardcoding credentials in HCL.
+- Keep `terraform.tfvars.example` in sync with the variable schema in `variables.tf`; it is the
+  canonical template for new configuration keys.
+- Secrets belong in HCP Terraform workspace variables (see `scripts/sync_hcp_vars.sh`) or a
+  local, git-ignored `terraform.tfvars` — never in HCL.
 
 ## Where things are
 
-- Core repository & secrets provisioning: `main.tf`
-- Variables and repository schema validation: `variables.tf`
-- CI/CD workflow templates: `templates/workflows/` (`gradle.yml.tftpl`, `maven.yml.tftpl`, `sbt.yml.tftpl`)
-- Local GPG extraction script: `scripts/get_gpg_key.sh`
+- Core repository, branch, secrets-free file & ruleset provisioning: `main.tf`
+- Variables, validation and the repository inventory: `variables.tf`
+- CI/CD workflow templates: `templates/workflows/` (`ci.yml.tftpl`, `deploy.yml.tftpl`)
+- Shared version-resolution helper shipped to publishing repos: `templates/scripts/resolve-version.sh`
+- HCP Terraform variable sync: `scripts/sync_hcp_vars.sh`
+- Optional standalone GPG key export utility: `scripts/get_gpg_key.sh`
 
 ## Running and verifying
 
-- Validate configuration and syntax before applying: `terraform fmt -check` and `terraform validate`.
-- Test plans safely with dummy/example inputs: `terraform plan -var-file=terraform.tfvars.example`.
+- Format and validate before applying: `terraform fmt -check -recursive` and `terraform validate`.
+- Preview changes with the real configuration: `terraform plan`.
+- Do **not** run `terraform plan -var-file=terraform.tfvars.example` against the real state:
+  `repositories` is a full-replacement map, so the example inventory would plan to destroy real
+  repositories.
 
 ## Known pitfalls
 
-- `scripts/get_gpg_key.sh` requires `jq` and `gpg` available locally in `PATH` when executing `terraform plan` or `terraform apply`.
-- `github_repository_file` pushes commits directly to `main` with `[skip ci]`; ensure repository default branch matches `main`.
-
-<!-- /bmad:context -->
+- `repositories` replaces the whole inventory; new keys must also be imported in `imports.tf` if
+  the repository already exists on GitHub.
+- `default_branch` is only enforced for repositories with `auto_init = true`; otherwise the branch
+  must already exist before Terraform commits generated workflow files.
+- `license_template` and `gitignore_template` only take effect with `auto_init = true`.
+- Generated files (`ci.yml`, `deploy.yml`, `resolve-version.sh`) are committed with `[skip ci]` by
+  `github-actions[bot]` and re-rendered on apply; manual edits to them will be reverted.
+- `github_repository_file` has no `overwrite` attribute in provider v6 — re-rendering is driven by
+  `content` changing, and `overwrite_on_create` only covers the initial create.

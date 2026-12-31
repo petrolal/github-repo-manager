@@ -3,15 +3,13 @@ name: CI
 on:
   push:
     branches:
-      - main
-      - master
+      - ${default_branch}
     paths-ignore:
       - '**.md'
       - 'docs/**'
   pull_request:
     branches:
-      - main
-      - master
+      - ${default_branch}
 
 concurrency:
   group: ci-$${{ github.ref }}
@@ -30,9 +28,26 @@ jobs:
         with:
           distribution: '${jdk_distribution}'
           java-version: '${jdk_version}'
-
+%{ if build_tool == "maven" ~}
+          cache: 'maven'
+%{ endif ~}
+%{ if build_tool == "gradle" ~}
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
       - name: Run Tests and Verification
         run: ./gradlew check test
+%{ endif ~}
+%{ if build_tool == "maven" ~}
+      - name: Run Tests and Verification
+        run: mvn clean verify
+%{ endif ~}
+%{ if build_tool == "sbt" ~}
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Run Tests and Verification
+        run: |
+          if [ -f engine/build.sbt ] && [ ! -f build.sbt ]; then cd engine; fi
+          sbt compile test
+%{ endif ~}

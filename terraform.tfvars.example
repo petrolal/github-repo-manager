@@ -1,9 +1,18 @@
+# Example variable values for a fresh workspace.
+#
+# NOTE: `repositories` is a map that fully replaces the inventory in
+# variables.tf. Running `terraform plan -var-file=terraform.tfvars.example`
+# against the real workspace would plan to DESTROY every known repository.
+# Use this file to learn the schema or to bootstrap a separate workspace.
+#
+# Never commit terraform.tfvars or any file containing real credentials.
+
 github_token = "ghp_your_github_personal_access_token_here"
 github_owner = "petrolal" # optional: your GitHub username or organization
 
 repositories = {
-  # Kotlin Library using Gradle
-  "commons-kotlin-util" = {
+  # Kotlin library using Gradle
+  "example-kotlin-lib" = {
     description      = "Kotlin utilities library published to GitHub Packages"
     language         = "kotlin"
     build_tool       = "gradle"
@@ -14,8 +23,8 @@ repositories = {
     topics           = ["kotlin", "gradle", "library", "github-packages"]
   },
 
-  # Scala Library using SBT (following tetravim.dotfiles flow)
-  "tetravim-core" = {
+  # Scala library using sbt
+  "example-scala-lib" = {
     description      = "Scala core library published to GitHub Packages"
     language         = "scala"
     build_tool       = "sbt"
@@ -26,8 +35,8 @@ repositories = {
     topics           = ["scala", "sbt", "library", "github-packages"]
   },
 
-  # Java Library using Maven
-  "commons-java-core" = {
+  # Java library using Maven
+  "example-java-lib" = {
     description      = "Java core utilities published to GitHub Packages"
     language         = "java"
     build_tool       = "maven"
@@ -36,5 +45,17 @@ repositories = {
     jdk_distribution = "temurin"
     visibility       = "public"
     topics           = ["java", "maven", "library", "github-packages"]
+  },
+
+  # Repository without generated CI (e.g. a dotfiles or docs repository)
+  "example-dotfiles" = {
+    description      = "Personal configuration files"
+    language         = "shell"
+    build_tool       = "none"
+    default_branch   = "main"
+    license_template = "gpl-3.0"
+    visibility       = "public"
+    auto_init        = false
+    topics           = ["dotfiles"]
   }
 }

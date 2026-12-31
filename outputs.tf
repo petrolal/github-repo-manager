@@ -12,8 +12,22 @@ output "created_repositories" {
 }
 
 output "configured_workflows" {
-  description = "Workflows configured per repository"
+  description = "Publish workflows configured per repository"
   value = {
     for name, file in github_repository_file.workflow : name => file.file
+  }
+}
+
+output "configured_ci_workflows" {
+  description = "CI workflows configured per repository"
+  value = {
+    for name, file in github_repository_file.ci_workflow : name => file.file
+  }
+}
+
+output "protected_rulesets" {
+  description = "Release tag protection rulesets per repository"
+  value = {
+    for name, ruleset in github_repository_ruleset.protect_tags : name => ruleset.id
   }
 }

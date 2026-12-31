@@ -1,32 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HCP_API_BASE="${HCP_API_BASE:-https://app.terraform.io/api/v2}"
 HCP_ORG="${HCP_ORG:-petrolal-org}"
 HCP_WORKSPACE="${HCP_WORKSPACE:-github-publish-maven}"
 
 MODE="interactive"
-SYNC_GPG_ONLY=false
 SET_EXEC_MODE=""
-SIGNING_KEY_FILE=""
 
 usage() {
   cat <<'EOF'
 Usage: scripts/sync_hcp_vars.sh [OPTIONS]
 
-Securely inspect or sync Terraform variables (secrets) to the HCP Terraform
-workspace so no plaintext terraform.tfvars file is needed on disk.
+Securely inspect or sync the Terraform variables consumed by this project into
+the HCP Terraform workspace, so no plaintext terraform.tfvars file is needed on
+disk.
+
+Variables synced: github_token (sensitive), github_owner.
 
 Options:
   --list, --check              List variables currently configured in HCP Terraform
                                and show which required variables are set or missing.
-  --sync-gpg                   Extract the local GPG private key via get_gpg_key.sh
-                               and upsert signing_key into HCP Terraform.
-  --signing-key-file <path>    Upload an ASCII-armored GPG private key file into
-                               the sensitive signing_key workspace variable.
-  --set-mode <remote|local>    Switch the HCP Terraform workspace execution mode
-                               ('remote' is required to use remote workspace vars).
+  --set-mode <remote|local>    Switch the HCP Terraform workspace execution mode.
   --org <name>                 HCP Terraform organization (default: petrolal-org)
   --workspace <name>           HCP Terraform workspace (default: github-publish-maven)
   -h, --help                   Show this help message
@@ -42,14 +37,6 @@ while [[ $# -gt 0 ]]; do
     --list|--check)
       MODE="list"
       shift
-      ;;
-    --sync-gpg)
-      SYNC_GPG_ONLY=true
-      shift
-      ;;
-    --signing-key-file)
-      SIGNING_KEY_FILE="$2"
-      shift 2
       ;;
     --set-mode)
       SET_EXEC_MODE="$2"
@@ -150,6 +137,9 @@ echo "Workspace ID: ${WS_ID} (execution mode: ${EXEC_MODE})"
 
 VARS_JSON="$(hcp_api GET "/workspaces/${WS_ID}/vars?page%5Bsize%5D=100")"
 
+# The Terraform variables this project actually consumes.
+REQUIRED_VARS=("github_token" "github_owner")
+
 get_var_id() {
   local key="$1"
   printf '%s' "$VARS_JSON" | jq -r --arg key "$key" \
@@ -215,16 +205,7 @@ upsert_var() {
 print_status() {
   echo ""
   echo "Configured Terraform variables in ${HCP_ORG}/${HCP_WORKSPACE}:"
-  local required_vars=(
-    "github_token"
-    "github_owner"
-    "maven_central_username"
-    "maven_central_password"
-    "signing_password"
-    "signing_key"
-  )
-
-  for key in "${required_vars[@]}"; do
+  for key in "${REQUIRED_VARS[@]}"; do
     local id sens
     id="$(get_var_id "$key")"
     if [[ -n "$id" ]]; then
@@ -234,12 +215,6 @@ print_status() {
       printf '  [missing] %-24s\n' "$key"
     fi
   done
-
-  if [[ "$EXEC_MODE" == "remote" ]] && [[ -z "$(get_var_id "signing_key")" ]]; then
-    echo ""
-    echo "Note: Workspace execution mode is 'remote', so 'signing_key' should be set"
-    echo "in HCP Terraform (remote runners cannot access your local GPG keyring)."
-  fi
 }
 
 if [[ -n "$SET_EXEC_MODE" ]]; then
@@ -254,58 +229,13 @@ if [[ -n "$SET_EXEC_MODE" ]]; then
   hcp_api PATCH "/workspaces/${WS_ID}" "$mode_payload" >/dev/null
   EXEC_MODE="$SET_EXEC_MODE"
   echo "Updated workspace execution mode to: ${EXEC_MODE}"
-  if [[ "$MODE" != "list" && "$SYNC_GPG_ONLY" == false && -z "$SIGNING_KEY_FILE" ]]; then
-    exit 0
-  fi
-fi
-
-if [[ -n "$SIGNING_KEY_FILE" ]]; then
-  if [[ ! -f "$SIGNING_KEY_FILE" ]]; then
-    echo "Error: signing key file not found: $SIGNING_KEY_FILE" >&2
-    exit 1
-  fi
-  upsert_var "signing_key" "$(cat "$SIGNING_KEY_FILE")" true "ASCII-armored GPG private key for Maven Central signing"
-  if [[ "$MODE" != "list" && "$SYNC_GPG_ONLY" == false ]]; then
+  if [[ "$MODE" != "list" ]]; then
     exit 0
   fi
 fi
 
 if [[ "$MODE" == "list" ]]; then
   print_status
-  exit 0
-fi
-
-extract_and_sync_gpg() {
-  local passphrase="${1:-}"
-  local key_id="${2:-}"
-
-  if ! command -v gpg >/dev/null 2>&1; then
-    echo "Error: 'gpg' is not installed; cannot extract local GPG key." >&2
-    exit 1
-  fi
-
-  local query_json gpg_result exported_key
-  query_json="$(jq -n \
-    --arg key_id "$key_id" \
-    --arg passphrase "$passphrase" \
-    '{key_id: $key_id, manual_key: "", passphrase: $passphrase}')"
-
-  gpg_result="$(printf '%s' "$query_json" | bash "${SCRIPT_DIR}/get_gpg_key.sh")"
-  exported_key="$(printf '%s' "$gpg_result" | jq -r '.key')"
-
-  if [[ -z "$exported_key" ]]; then
-    echo "Error: get_gpg_key.sh returned an empty key." >&2
-    exit 1
-  fi
-
-  upsert_var "signing_key" "$exported_key" true "ASCII-armored GPG private key for Maven Central signing"
-}
-
-if [[ "$SYNC_GPG_ONLY" == true ]]; then
-  read -r -p "GPG Key ID (leave empty for default local key): " input_gpg_key_id
-  read -r -s -p "GPG passphrase (leave empty if none): " input_signing_password
-  echo ""
-  extract_and_sync_gpg "$input_signing_password" "$input_gpg_key_id"
   exit 0
 fi
 
@@ -343,34 +273,13 @@ prompt_and_upsert() {
 
   if [[ -n "$val" ]]; then
     upsert_var "$key" "$val" "$sensitive" "$description"
-    if [[ "$key" == "signing_password" ]]; then
-      CAPTURED_SIGNING_PASSWORD="$val"
-    fi
   else
     echo "  [skipped] ${key}"
   fi
 }
 
-CAPTURED_SIGNING_PASSWORD=""
-
 prompt_and_upsert "github_owner" false "GitHub user or organization name" "petrolal"
-prompt_and_upsert "github_token" true "GitHub PAT with repo administration and secrets permissions"
-prompt_and_upsert "maven_central_username" true "Sonatype / Maven Central Portal token username"
-prompt_and_upsert "maven_central_password" true "Sonatype / Maven Central Portal token password"
-prompt_and_upsert "signing_password" true "Passphrase for the GPG private key"
-
-echo ""
-read -r -p "Extract local GPG private key via scripts/get_gpg_key.sh and upload to 'signing_key'? [y/N]: " sync_gpg_answer
-if [[ "${sync_gpg_answer,,}" == "y" || "${sync_gpg_answer,,}" == "yes" ]]; then
-  read -r -p "GPG Key ID (leave empty for default local key): " input_gpg_key_id
-  if [[ -z "$CAPTURED_SIGNING_PASSWORD" ]]; then
-    read -r -s -p "GPG passphrase for export (leave empty if none): " CAPTURED_SIGNING_PASSWORD
-    echo ""
-  fi
-  extract_and_sync_gpg "$CAPTURED_SIGNING_PASSWORD" "$input_gpg_key_id"
-else
-  echo "  [skipped] signing_key"
-fi
+prompt_and_upsert "github_token" true "GitHub PAT with repository administration permissions"
 
 echo ""
 echo "Done. You can now run: terraform init && terraform plan"

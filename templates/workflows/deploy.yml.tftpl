@@ -1,0 +1,158 @@
+name: Build, Test & Publish to GitHub Packages
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (e.g. 1.0.0 - leave empty to use the tag)'
+        required: false
+        type: string
+
+jobs:
+  build-and-test:
+    name: Build & Test (${language})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK ${jdk_version}
+        uses: actions/setup-java@v4
+        with:
+          distribution: '${jdk_distribution}'
+          java-version: '${jdk_version}'
+%{ if build_tool == "maven" ~}
+          cache: 'maven'
+%{ endif ~}
+%{ if build_tool == "gradle" ~}
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+%{ endif ~}
+%{ if build_tool == "sbt" ~}
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Cache sbt dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.sbt
+            ~/.ivy2/cache
+            ~/.cache/coursier
+          key: $${{ runner.os }}-sbt-$${{ hashFiles('**/build.sbt', '**/project/**') }}
+          restore-keys: |
+            $${{ runner.os }}-sbt-
+%{ endif ~}
+
+      - name: Resolve version
+        id: get_version
+        env:
+          INPUT_VERSION: $${{ github.event.inputs.version }}
+          FALLBACK_VERSION: '${fallback_version}'
+        run: bash .github/scripts/resolve-version.sh
+
+%{ if build_tool == "gradle" ~}
+      - name: Run Build and Tests
+        run: ./gradlew check build
+%{ endif ~}
+%{ if build_tool == "maven" ~}
+      - name: Run Build and Tests
+        run: mvn clean verify
+%{ endif ~}
+%{ if build_tool == "sbt" ~}
+      - name: Run Build and Tests
+        run: |
+          if [ -f engine/build.sbt ] && [ ! -f build.sbt ]; then cd engine; fi
+          sbt compile test
+%{ endif ~}
+
+  publish-and-release:
+    name: Publish to GitHub Packages & Release
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK ${jdk_version}
+        uses: actions/setup-java@v4
+        with:
+          distribution: '${jdk_distribution}'
+          java-version: '${jdk_version}'
+%{ if build_tool == "maven" ~}
+          cache: 'maven'
+          server-id: 'github'
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+%{ endif ~}
+%{ if build_tool == "gradle" ~}
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+%{ endif ~}
+%{ if build_tool == "sbt" ~}
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Cache sbt dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.sbt
+            ~/.ivy2/cache
+            ~/.cache/coursier
+          key: $${{ runner.os }}-sbt-$${{ hashFiles('**/build.sbt', '**/project/**') }}
+          restore-keys: |
+            $${{ runner.os }}-sbt-
+%{ endif ~}
+
+      - name: Resolve version
+        id: get_version
+        env:
+          INPUT_VERSION: $${{ github.event.inputs.version }}
+          FALLBACK_VERSION: '${fallback_version}'
+        run: bash .github/scripts/resolve-version.sh
+
+%{ if build_tool == "gradle" ~}
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: $${{ github.actor }}
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew publish --no-configuration-cache -Pversion="$${{ steps.get_version.outputs.VERSION }}"
+%{ endif ~}
+%{ if build_tool == "maven" ~}
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: $${{ github.actor }}
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
+        run: mvn clean deploy -DskipTests -Drevision="$${{ steps.get_version.outputs.VERSION }}"
+%{ endif ~}
+%{ if build_tool == "sbt" ~}
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f engine/build.sbt ] && [ ! -f build.sbt ]; then cd engine; fi
+          sbt publish
+%{ endif ~}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        with:
+          tag_name: $${{ steps.get_version.outputs.TAG_NAME }}
+          name: Release $${{ steps.get_version.outputs.TAG_NAME }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: $${{ secrets.GITHUB_TOKEN }}

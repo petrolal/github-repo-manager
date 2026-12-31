@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-# Parse JSON input from stdin (Terraform external data source sends JSON)
+# Standalone helper: export an ASCII-armored GPG private key as JSON on stdout.
+# It is not invoked by Terraform; it exists for manual/HCP variable syncing.
+#
+# Input (JSON on stdin): {"key_id": "", "manual_key": "", "passphrase": ""}
 eval "$(jq -r '@sh "KEY_ID=\(.key_id // "") MANUAL_KEY=\(.manual_key // "") PASSPHRASE=\(.passphrase // "")"')"
 
 # If manual key was provided, use it directly
@@ -20,9 +23,10 @@ if [ -z "$KEY_ID" ]; then
   exit 1
 fi
 
-# Export ASCII-armored private key
+# Export ASCII-armored private key. The passphrase is fed on stdin (never on
+# argv) so it does not leak into the process list.
 if [ -n "$PASSPHRASE" ]; then
-  EXPORTED_KEY=$(gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --armor --export-secret-keys "$KEY_ID" 2>/dev/null)
+  EXPORTED_KEY=$(gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --export-secret-keys "$KEY_ID" 2>/dev/null <<<"$PASSPHRASE")
 else
   EXPORTED_KEY=$(gpg --batch --yes --armor --export-secret-keys "$KEY_ID" 2>/dev/null)
 fi

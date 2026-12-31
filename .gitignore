@@ -67,6 +67,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+.project
+.classpath
+.settings/
 *.sublime-project
 *.sublime-workspace
 *.swp
@@ -80,4 +83,3 @@ _bmad/
 _bmad-output/
 .agents/
 .claude/
-/variables.tf

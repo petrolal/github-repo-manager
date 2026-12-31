@@ -7,7 +7,7 @@ variable "github_token" {
 variable "github_owner" {
   description = "GitHub user or organization name where repositories will be created (optional, defaults to token owner)"
   type        = string
-  default     = null
+  default     = "petrolal"
 }
 
 variable "repositories" {
@@ -22,6 +22,7 @@ variable "repositories" {
     jdk_distribution   = optional(string, "corretto") # e.g. "corretto", "graalvm-community", "temurin"
     topics             = optional(list(string), ["github-packages", "library"])
     has_issues         = optional(bool, true)
+    has_projects       = optional(bool, false)
     has_wiki           = optional(bool, false)
     archived           = optional(bool, false)
     license_template   = optional(string, "apache-2.0")
@@ -144,7 +145,7 @@ variable "repositories" {
       topics           = ["claude-code", "codex", "antigravity", "ai-agents", "skills", "plugin"]
     },
     "tarot-ide" = {
-      description      = "Arcana Code Environment — a spec-driven, agent-first IDE built as a fork of Code - OSS. BYOA, local-first, zero telemetry."
+      description      = "Arcana Code Environment: an spec-driven, agent-first IDE built as a fork of Code - OSS. BYOA, local-first, zero telemetry."
       language         = "typescript"
       build_tool       = "none"
       default_branch   = "tarot-main"
@@ -153,7 +154,58 @@ variable "repositories" {
       has_wiki         = true
       auto_init        = false
       topics           = ["vscode-fork", "code-oss", "ide", "ai-agents", "spec-driven-development", "agentic-ide", "typescript", "open-vsx"]
+    },
+    "tarot-ide-rcp" = {
+      description      = "Tarot IDE: an Eclipse RCP and OSGi AI dev control plane: a local-first classic Eclipse workbench for spec-driven EARS development, visual DAG workflows and multi-agent BYOA/ACP orchestration, built with Maven Tycho 5 on Java 21."
+      language         = "java"
+      build_tool       = "none"
+      default_branch   = "main"
+      license_template = "gpl-3.0"
+      visibility       = "public"
+      auto_init        = false
+      topics           = ["eclipse-rcp", "osgi", "eclipse-plugin", "tycho", "ide", "ai-agents", "spec-driven-development", "java"]
+    },
+    "interview-copilot" = {
+      description      = "Real-time transcription of two audio sources at once (microphone and system loopback) rendered in a Swing overlay, with swappable Vosk and sherpa-onnx speech-to-text engines behind ports."
+      language         = "java"
+      build_tool       = "none"
+      default_branch   = "main"
+      license_template = "gpl-3.0"
+      visibility       = "public"
+      auto_init        = false
+      topics           = ["java", "transcription", "speech-to-text", "sherpa-onnx", "vosk", "swing", "overlay", "accessibility"]
     }
   }
 
+  validation {
+    condition = alltrue([
+      for repo in values(var.repositories) :
+      contains(["gradle", "maven", "sbt", "none"], repo.build_tool)
+    ])
+    error_message = "Each repository build_tool must be one of: gradle, maven, sbt, none."
+  }
+
+  validation {
+    condition = alltrue([
+      for repo in values(var.repositories) :
+      contains(["java", "kotlin", "scala", "lua", "hcl", "markdown", "shell", "elisp", "typescript"], repo.language)
+    ])
+    error_message = "Each repository language must be one of: java, kotlin, scala, lua, hcl, markdown, shell, elisp, typescript."
+  }
+
+  validation {
+    condition = alltrue([
+      for repo in values(var.repositories) :
+      contains(["public", "private", "internal"], repo.visibility)
+    ])
+    error_message = "Each repository visibility must be one of: public, private, internal."
+  }
+
+  validation {
+    condition = alltrue([
+      for repo in values(var.repositories) :
+      length(regexall("^[A-Za-z0-9._/-]+$", repo.default_branch)) > 0
+    ])
+    error_message = "Each repository default_branch must be a valid branch name."
+  }
 }
